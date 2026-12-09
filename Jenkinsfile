@@ -33,4 +33,16 @@ stages {
     }
 }
 
+post {
+    success {
+        echo 'Build and Test Successful!'
+    }
 
+    failure {
+        echo 'Build or Test Failed!'
+    }
+
+    always {
+        echo 'Jenkins Pipeline Execution Completed.'
+    }
+}
