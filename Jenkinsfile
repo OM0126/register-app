@@ -1,48 +1,32 @@
-tools {
-    jdk "java21"
-    maven "maven3"
+stage('Cleanup Workspace') {
+    cleanWs()
 }
 
-stages {
-    stage("Cleanup Workspace") {
-        steps {
-            cleanWs()
-        }
-    }
-
-    stage("Checkout from SCM") {
-        steps {
-            git branch: 'main',
-                credentialsId: 'github',
-                url: 'https://github.com/OM0126/register-app'
-        }
-    }
-
-    stage("Build Application") {
-        steps {
-            sh "java -version"
-            sh "mvn -version"
-            sh "mvn clean package"
-        }
-    }
-
-    stage("Test Application") {
-        steps {
-            sh "mvn test"
-        }
-    }
+stage('Checkout from SCM') {
+    git branch: 'main',
+        credentialsId: 'github',
+        url: 'https://github.com/OM0126/register-app'
 }
 
-post {
-    success {
-        echo 'Build and Test Successful!'
-    }
+stage('Tool Install') {
+    def jdkHome = tool 'java21'
+    def mavenHome = tool 'maven3'
 
-    failure {
-        echo 'Build or Test Failed!'
-    }
+    env.JAVA_HOME = jdkHome
+    env.PATH = "${jdkHome}/bin:${mavenHome}/bin:${env.PATH}"
 
-    always {
-        echo 'Jenkins Pipeline Execution Completed.'
-    }
+    sh 'java -version'
+    sh 'mvn -version'
+}
+
+stage('Build Application') {
+    sh 'mvn clean package'
+}
+
+stage('Test Application') {
+    sh 'mvn test'
+}
+
+stage('Pipeline Status') {
+    echo 'Build and Test Completed Successfully!'
 }
