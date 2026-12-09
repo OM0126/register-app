@@ -1,32 +1,36 @@
-pipeline {
-    agent {
-        label "jenkins-agent"
+tools {
+    jdk "java21"
+    maven "maven3"
+}
+
+stages {
+    stage("Cleanup Workspace") {
+        steps {
+            cleanWs()
+        }
     }
-    tools {
-        jdk "java21"
-        maven "maven3"
+
+    stage("Checkout from SCM") {
+        steps {
+            git branch: 'main',
+                credentialsId: 'github',
+                url: 'https://github.com/OM0126/register-app'
+        }
     }
-    stages {
-        stage("Cleanup Workspace") {
-            steps {
-                cleanWs()
-            }
+
+    stage("Build Application") {
+        steps {
+            sh "java -version"
+            sh "mvn -version"
+            sh "mvn clean package"
         }
-        stage("Checkout from SCM") {
-            steps {
-                git branch: 'main', credentialsId: 'github', url: 'https://github.com/OM0126/register-app'
-            }
+    }
+
+    stage("Test Application") {
+        steps {
+            sh "mvn test"
         }
-        stage("Build Application") {
-            steps {
-                sh "mvn clean package"
-            }
-        }
-        stage("Test Application"){
-          steps {
-              sh "mvn test"
-           }
-       }
-      
     }
 }
+
+
